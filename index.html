@@ -559,10 +559,14 @@ async function loadFbxBuffer(buffer, fileName) {
       }
     });
     model.updateMatrixWorld(true);
-    // Do not rotate the FBX root automatically: root-space rotation can be
-    // incompatible with some FBX bind poses and morph-target export pipelines.
-    // Keep original transforms until a validated axis-conversion path is available.
+    // Correct the model's up direction before preview and export. The entire
+    // FBX root is rotated as one unit; mesh vertices, skin weights, bone-local
+    // transforms and morph targets are not rewritten.
+    const orientation = autoUprightModel(model);
     currentModel = model;
+    $('orientationStatus').textContent = orientation.corrected
+      ? 'Automatic upright correction applied (' + orientation.angleDegrees.toFixed(1) + '°). The corrected root transform is included in VRM export.'
+      : 'Orientation check: ' + orientation.reason;
     scene.add(currentModel);
     frameObject(currentModel);
     let meshes = 0, renderable = 0, materials = 0, bones = 0, skinnedMeshes = 0;
